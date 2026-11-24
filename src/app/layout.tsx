@@ -13,7 +13,9 @@ import {
 } from "../lib/font";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://thebeachbay.in";
-const GTM_ID = "GTM-NXXNDDNS";
+// Old GTM container — kept for reference, replaced by GTM-WQ3DMNGH.
+// const GTM_ID = "GTM-NXXNDDNS";
+const GTM_ID = "GTM-WQ3DMNGH";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -35,6 +37,10 @@ export const metadata: Metadata = {
   // arbitrary <meta name="..."> tags for cases like this.
   other: {
     publisher: "The Beach Bay",
+  },
+  // Google Search Console ownership verification.
+  verification: {
+    google: "BUnan-lFgfz9RuEwF_hgMpSMfX_x8qYjWS_1qnz0wjs",
   },
   robots: {
     index: true,
