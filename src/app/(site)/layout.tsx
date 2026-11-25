@@ -4,6 +4,7 @@ import LenisProvider from "../../components/LenisProvider";
 import Footer from "../../components/layout/Footer";
 import HotelJsonLd from "../../components/common/JsonLd";
 import FloatingActionButtons from "../../components/common/FloatingActionButtons";
+import RouteChangeLoader from "../../components/common/RouteChangeLoader";
 
 export default function SiteLayout({
   children,
@@ -18,6 +19,7 @@ export default function SiteLayout({
         <main id="main-content">{children}</main>
         <Footer />
         <FloatingActionButtons />
+        <RouteChangeLoader />
       </LenisProvider>
     </>
   );

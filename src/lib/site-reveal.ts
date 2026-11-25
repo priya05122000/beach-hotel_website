@@ -1,13 +1,14 @@
-// Shared "site revealed" signal for the first-load preloader.
+// Shared "site revealed" signal for the full-screen preloader.
 //
-// The inline boot script in `app/layout.tsx` sets `window.__siteRevealed`
-// to `false` while the full-screen loader is going to play, and `true` when
-// it is skipped (already seen this session). `SitePreloader` flips it to
-// `true` and fires SITE_REVEALED_EVENT once the loader starts fading out.
-// Anything that is undefined (SSR, in-app navigations) counts as revealed.
+// The preloader plays on every full document load (first visit, refresh,
+// direct URL visit). The inline boot script in `app/layout.tsx` sets
+// `window.__siteRevealed` to `false` during parse; `SitePreloader` flips it
+// to `true` and fires SITE_REVEALED_EVENT once the loader starts fading out.
+// In-app (client-side) navigations never re-run the boot script, so the
+// value stays `true` and the loader is not shown again. Undefined (SSR)
+// also counts as revealed.
 
 export const SITE_REVEALED_EVENT = "site:revealed";
-export const PRELOADER_SEEN_KEY = "tbb-preloader-seen";
 const BOOT_FAILSAFE_MS = 25000;
 
 /**
@@ -19,9 +20,7 @@ const BOOT_FAILSAFE_MS = 25000;
  */
 export const PRELOADER_BOOT_SCRIPT = `(function(){
 var d=document.documentElement,w=window;
-try{if(sessionStorage.getItem(${JSON.stringify(PRELOADER_SEEN_KEY)})){d.classList.add("preloader-skip");w.__siteRevealed=true;return;}}catch(e){}
 d.classList.add("preloading");w.__siteRevealed=false;
-document.addEventListener("load",function(e){var t=e.target;if(t&&t.id==="site-preloader-gif"&&w.__preloaderGifLoadedAt==null){w.__preloaderGifLoadedAt=performance.now();}},true);
 setTimeout(function(){if(w.__siteRevealed===false){d.classList.remove("preloading");d.classList.add("preloader-skip");w.__siteRevealed=true;w.dispatchEvent(new Event(${JSON.stringify(SITE_REVEALED_EVENT)}));}},${BOOT_FAILSAFE_MS});
 })();`;
 
