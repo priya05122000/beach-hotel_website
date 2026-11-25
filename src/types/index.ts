@@ -630,6 +630,11 @@ export interface Room {
 
   price_per_night: string | null;
   max_guests: number | null;
+  occupancy_type: "pax" | "single" | null;
+  adults: number | null;
+  children: number | null;
+  pax_details: string | null;
+  view_display_type: "AND" | "OR" | null;
   room_quantity: number | null;
   breakfast_included: boolean;
   food_beverage_offer: string | null;

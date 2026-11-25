@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PageLoader from "@/src/components/common/PageLoader";
 import { isSiteRevealed, markSiteRevealed } from "@/src/lib/site-reveal";
 
-// How long the full-screen loader stays up, measured from page open.
-const LOADER_DURATION_MS = 2500;
-const FADE_MS = 700;
+const FADE_MS = 300;
+// Once hydrated, never wait longer than this for fonts / window load —
+// slow third-party assets (GTM, offscreen images) must not hold the loader.
+const MAX_WAIT_AFTER_HYDRATION_MS = 2500;
+
+function windowLoaded(): Promise<void> {
+  if (document.readyState === "complete") return Promise.resolve();
+  return new Promise((resolve) =>
+    window.addEventListener("load", () => resolve(), { once: true })
+  );
+}
 
 /**
  * Full-screen loader shown on every full page load (first visit, refresh,
@@ -14,14 +22,24 @@ const FADE_MS = 700;
  * first paint. It lives in the root layout, which persists across in-app
  * navigations, so client-side route changes never show it again.
  *
- * Reveals 2.5 seconds after the page was opened, then fades out.
+ * Hides as soon as the critical UI is ready: React hydrated (this effect
+ * running), fonts loaded and the window `load` event — capped at
+ * MAX_WAIT_AFTER_HYDRATION_MS. The boot script in site-reveal.ts is the
+ * hard failsafe if hydration never happens.
  */
 export default function SitePreloader() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"active" | "fading" | "done">("active");
 
+  // In dev Strict Mode React resets <html> attributes on remount, dropping
+  // the class the boot script added. Re-apply it; a no-op in production.
+  useLayoutEffect(() => {
+    if (!isSiteRevealed()) document.documentElement.classList.add("preloading");
+  }, []);
+
   useEffect(() => {
-    // Already revealed (e.g. the boot script's failsafe fired) — nothing to do.
+    // Already revealed (the boot script's failsafe fired) — the
+    // `html.preloader-skip` CSS rule keeps the overlay hidden.
     if (isSiteRevealed()) return;
 
     const overlay = overlayRef.current;
@@ -37,10 +55,16 @@ export default function SitePreloader() {
     overlay?.addEventListener("wheel", block, { passive: false });
     overlay?.addEventListener("touchmove", block, { passive: false });
 
-    // performance.now() counts from navigation start, so this keeps the
-    // loader on screen for LOADER_DURATION_MS from when the page was opened.
-    const timer = setTimeout(() => {
-      if (cancelled) return;
+    let capTimer: ReturnType<typeof setTimeout> | undefined;
+    const cap = new Promise<void>((resolve) => {
+      capTimer = setTimeout(resolve, MAX_WAIT_AFTER_HYDRATION_MS);
+    });
+
+    Promise.race([
+      Promise.all([document.fonts?.ready, windowLoaded()]),
+      cap,
+    ]).then(() => {
+      if (cancelled || isSiteRevealed()) return;
 
       // Start the revealed page at the top (unless a #hash target is
       // being handled by LenisProvider).
@@ -52,11 +76,11 @@ export default function SitePreloader() {
       setPhase("fading");
       // Fire now so page intro animations play as the loader fades away.
       markSiteRevealed();
-    }, Math.max(0, LOADER_DURATION_MS - performance.now()));
+    });
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      clearTimeout(capTimer);
       overlay?.removeEventListener("wheel", block);
       overlay?.removeEventListener("touchmove", block);
     };
@@ -74,8 +98,11 @@ export default function SitePreloader() {
     <div
       id="site-preloader"
       ref={overlayRef}
+      role="status"
+      aria-label="Loading"
       aria-live="polite"
-      className={`fixed inset-0 z-9999 bg-cream transition-opacity duration-700 ease-out ${
+      aria-busy={phase === "active"}
+      className={`fixed inset-0 z-9999 flex items-center justify-center bg-white transition-opacity duration-300 ease-out motion-reduce:transition-none ${
         phase === "fading" ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >

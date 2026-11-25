@@ -9,6 +9,7 @@ import LazySection from "@/src/components/common/LazySection";
 import {
   Layers,
   Users,
+  UserRound,
   BedDouble,
   Wifi,
   Wind,
@@ -62,6 +63,17 @@ gsap.registerPlugin(ScrollTrigger);
 const DynamicRoomSlider = dynamic(() => import("./RoomSlider"), {
   ssr: false,
 });
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+// Occupancy as set in the CMS, e.g. "PAX (02+01)" or "SINGLE OCCUPANCY".
+function getOccupancyLabel(room: Room): string | null {
+  if (room.occupancy_type === "single") return "Single Occupancy";
+  if (room.occupancy_type === "pax" && room.adults != null) {
+    return `Pax (${pad2(room.adults)}+${pad2(room.children ?? 0)})`;
+  }
+  return room.pax_details?.trim() || null;
+}
 
 function RoomRow({
   room,
@@ -152,15 +164,22 @@ function RoomRow({
     "Sunrise View": Sunrise,
     "Sunset View": Sunset,
   };
-  const views = (room.view ?? []).map((label) => ({
+  const viewJoiner = room.view_display_type === "OR" ? "Or" : "And";
+  const views = (room.view ?? []).filter((v) => v?.trim()).map((label) => ({
     icon: VIEW_MAP[label] ?? Eye,
     label,
   }));
+  // The AND / OR choice only applies between Sunrise and Sunset views;
+  // every other view is listed on its own.
+  const SUN_VIEWS = ["Sunrise View", "Sunset View"];
+  const sunViews = views.filter((v) => SUN_VIEWS.includes(v.label));
+  const otherViews = views.filter((v) => !SUN_VIEWS.includes(v.label));
 
   // price_per_night comes from the API as a DECIMAL string (e.g. "6500.00")
   // and is entered in the CMS as the tax-inclusive price.
   const price = room.price_per_night ? Number(room.price_per_night) : null;
   const hasPrice = price != null && !Number.isNaN(price) && price > 0;
+  const occupancy = getOccupancyLabel(room);
 
   return (
     <Section
@@ -218,6 +237,14 @@ function RoomRow({
                   </span>
                 </div>
               )}
+              {occupancy && (
+                <div className="flex items-center gap-2 text-gray">
+                  <UserRound size={13} strokeWidth={1.5} />
+                  <span className=" tracking-widest uppercase">
+                    {occupancy}
+                  </span>
+                </div>
+              )}
               {room.bed_type && (
                 <div className="flex items-center gap-2 text-gray">
                   <BedDouble size={13} strokeWidth={1.5} />
@@ -243,7 +270,7 @@ function RoomRow({
                   </span>
                 </div>
               )}
-              {views.map((v) => (
+              {otherViews.map((v) => (
                 <div
                   key={v.label}
                   className="flex items-center gap-2 text-gray"
@@ -252,6 +279,29 @@ function RoomRow({
                   <span className=" tracking-widest uppercase">{v.label}</span>
                 </div>
               ))}
+              {sunViews.length > 0 && (
+                // Sunrise / Sunset stay together, joined by the CMS's AND / OR
+                // choice, e.g. "Sunrise View (OR) Sunset View", under a
+                // single icon.
+                <div className="flex items-center gap-2 text-gray">
+                  {React.createElement(sunViews[0].icon, {
+                    size: 13,
+                    strokeWidth: 1.5,
+                  })}
+                  <span className="tracking-widest uppercase">
+                    {sunViews.map((v, i) => (
+                      <React.Fragment key={v.label}>
+                        {i > 0 && (
+                          <span className="text-primary-dark">
+                            {" "}({viewJoiner}){" "}
+                          </span>
+                        )}
+                        {v.label}
+                      </React.Fragment>
+                    ))}
+                  </span>
+                </div>
+              )}
             </div>
 
             {(amenities.length > 0 ||

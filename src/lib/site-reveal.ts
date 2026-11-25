@@ -9,7 +9,9 @@
 // also counts as revealed.
 
 export const SITE_REVEALED_EVENT = "site:revealed";
-const BOOT_FAILSAFE_MS = 25000;
+// Hard cap: if JS never loads or hydration crashes, the loader still goes
+// away after this long. Normal loads reveal much sooner (see SitePreloader).
+const BOOT_FAILSAFE_MS = 8000;
 
 /**
  * Inline, render-blocking boot script for <head>. Runs during HTML parse —

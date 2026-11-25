@@ -272,8 +272,15 @@ export default function ContactFormSection() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary text-white type-label uppercase tracking-[0.12em] py-3.5 hover:bg-primary/90 transition-colors duration-200 disabled:opacity-60 cursor-pointer"
+              aria-busy={loading}
+              className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white type-label uppercase tracking-[0.12em] py-3.5 hover:bg-primary/90 transition-colors duration-200 disabled:opacity-60 cursor-pointer"
             >
+              {loading && (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"
+                />
+              )}
               {loading ? "Sending…" : "Submit Request"}
             </button>
 

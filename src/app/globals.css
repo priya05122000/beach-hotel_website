@@ -700,3 +700,22 @@ html.preloading {
 html.preloader-skip #site-preloader {
   display: none;
 }
+
+/* Route-level loading.tsx fallback: stays invisible for the first 150ms so
+   fast navigations never flash it. */
+.route-loading {
+  opacity: 0;
+  animation: route-loading-in 200ms ease-out 150ms forwards;
+}
+
+@keyframes route-loading-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading {
+    animation-duration: 1ms;
+  }
+}
