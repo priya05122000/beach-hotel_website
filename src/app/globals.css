@@ -701,21 +701,24 @@ html.preloader-skip #site-preloader {
   display: none;
 }
 
-/* Route-level loading.tsx fallback: stays invisible for the first 150ms so
-   fast navigations never flash it. */
-.route-loading {
-  opacity: 0;
-  animation: route-loading-in 200ms ease-out 150ms forwards;
+/* Loader frame (PageLoader). Draws at its natural pace while the page loads;
+   SitePreloader fast-forwards it once the page is ready. */
+.loader-box {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: loader-box-draw 1400ms cubic-bezier(0.45, 0, 0.25, 1) 400ms
+    forwards;
 }
 
-@keyframes route-loading-in {
+@keyframes loader-box-draw {
   to {
-    opacity: 1;
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-loading {
-    animation-duration: 1ms;
+  .loader-box {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }

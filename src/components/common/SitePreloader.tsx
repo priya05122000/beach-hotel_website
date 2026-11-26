@@ -9,10 +9,45 @@ const FADE_MS = 300;
 // slow third-party assets (GTM, offscreen images) must not hold the loader.
 const MAX_WAIT_AFTER_HYDRATION_MS = 2500;
 
+// When the page is ready before the frame has finished drawing, the rest of
+// the frame is drawn in at most this long (never cut off), then held briefly
+// so the completed logo registers before the fade.
+const FINISH_DRAW_MAX_MS = 350;
+const COMPLETE_HOLD_MS = 150;
+
+/**
+ * Fast-forwards the loader frame from wherever its CSS animation currently
+ * is to fully drawn. Resolves once the logo is complete.
+ */
+function finishLogo(box: SVGPathElement | null): Promise<void> {
+  if (!box) return Promise.resolve();
+  const remaining = parseFloat(getComputedStyle(box).strokeDashoffset) || 0;
+  if (remaining <= 0.001) return Promise.resolve(); // already complete
+
+  // Freeze the CSS animation at its current point, then take over from there.
+  box.style.strokeDashoffset = String(remaining);
+  box.style.animation = "none";
+  const anim = box.animate(
+    [{ strokeDashoffset: remaining }, { strokeDashoffset: 0 }],
+    {
+      duration: Math.max(120, remaining * FINISH_DRAW_MAX_MS),
+      easing: "cubic-bezier(0.33, 0, 0.2, 1)",
+      fill: "forwards",
+    },
+  );
+  return anim.finished.then(
+    () => {
+      box.style.strokeDashoffset = "0";
+      return new Promise((r) => setTimeout(r, COMPLETE_HOLD_MS));
+    },
+    () => undefined,
+  );
+}
+
 function windowLoaded(): Promise<void> {
   if (document.readyState === "complete") return Promise.resolve();
   return new Promise((resolve) =>
-    window.addEventListener("load", () => resolve(), { once: true })
+    window.addEventListener("load", () => resolve(), { once: true }),
   );
 }
 
@@ -24,7 +59,10 @@ function windowLoaded(): Promise<void> {
  *
  * Hides as soon as the critical UI is ready: React hydrated (this effect
  * running), fonts loaded and the window `load` event — capped at
- * MAX_WAIT_AFTER_HYDRATION_MS. The boot script in site-reveal.ts is the
+ * MAX_WAIT_AFTER_HYDRATION_MS. If the logo frame is still drawing at that
+ * point it is fast-forwarded to complete first (FINISH_DRAW_MAX_MS), so the
+ * site is never held for the animation and the animation is never cut off.
+ * The boot script in site-reveal.ts is the
  * hard failsafe if hydration never happens.
  */
 export default function SitePreloader() {
@@ -60,23 +98,30 @@ export default function SitePreloader() {
       capTimer = setTimeout(resolve, MAX_WAIT_AFTER_HYDRATION_MS);
     });
 
-    Promise.race([
-      Promise.all([document.fonts?.ready, windowLoaded()]),
-      cap,
-    ]).then(() => {
-      if (cancelled || isSiteRevealed()) return;
+    Promise.race([Promise.all([document.fonts?.ready, windowLoaded()]), cap])
+      // Page is ready: don't wait out the normal animation, just complete
+      // whatever is left of the frame quickly so it never gets cut mid-draw.
+      .then(() =>
+        cancelled
+          ? undefined
+          : finishLogo(
+              overlay?.querySelector<SVGPathElement>(".loader-box") ?? null,
+            ),
+      )
+      .then(() => {
+        if (cancelled || isSiteRevealed()) return;
 
-      // Start the revealed page at the top (unless a #hash target is
-      // being handled by LenisProvider).
-      if (!window.location.hash) {
-        window.__lenis?.scrollTo(0, { immediate: true });
-        window.scrollTo(0, 0);
-      }
-      document.documentElement.classList.remove("preloading");
-      setPhase("fading");
-      // Fire now so page intro animations play as the loader fades away.
-      markSiteRevealed();
-    });
+        // Start the revealed page at the top (unless a #hash target is
+        // being handled by LenisProvider).
+        if (!window.location.hash) {
+          window.__lenis?.scrollTo(0, { immediate: true });
+          window.scrollTo(0, 0);
+        }
+        document.documentElement.classList.remove("preloading");
+        setPhase("fading");
+        // Fire now so page intro animations play as the loader fades away.
+        markSiteRevealed();
+      });
 
     return () => {
       cancelled = true;
@@ -106,7 +151,7 @@ export default function SitePreloader() {
         phase === "fading" ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <PageLoader gifId="site-preloader-gif" />
+      <PageLoader />
     </div>
   );
 }
