@@ -9,38 +9,33 @@ const FADE_MS = 300;
 // slow third-party assets (GTM, offscreen images) must not hold the loader.
 const MAX_WAIT_AFTER_HYDRATION_MS = 2500;
 
-// When the page is ready before the frame has finished drawing, the rest of
-// the frame is drawn in at most this long (never cut off), then held briefly
-// so the completed logo registers before the fade.
-const FINISH_DRAW_MAX_MS = 350;
+// When the page is ready before the logo animation (frame draw + leaf shine)
+// has finished, the rest of it is played in at most this long (never cut
+// off), then the completed logo is held briefly before the fade.
+const FINISH_MAX_MS = 350;
 const COMPLETE_HOLD_MS = 150;
 
-/**
- * Fast-forwards the loader frame from wherever its CSS animation currently
- * is to fully drawn. Resolves once the logo is complete.
- */
-function finishLogo(box: SVGPathElement | null): Promise<void> {
-  if (!box) return Promise.resolve();
-  const remaining = parseFloat(getComputedStyle(box).strokeDashoffset) || 0;
-  if (remaining <= 0.001) return Promise.resolve(); // already complete
+const asMs = (t: CSSNumberish | null | undefined) => Number(t ?? 0);
 
-  // Freeze the CSS animation at its current point, then take over from there.
-  box.style.strokeDashoffset = String(remaining);
-  box.style.animation = "none";
-  const anim = box.animate(
-    [{ strokeDashoffset: remaining }, { strokeDashoffset: 0 }],
-    {
-      duration: Math.max(120, remaining * FINISH_DRAW_MAX_MS),
-      easing: "cubic-bezier(0.33, 0, 0.2, 1)",
-      fill: "forwards",
-    },
+/**
+ * Fast-forwards the loader's CSS animations (PageLoader) from wherever they
+ * currently are, so they all finish together within FINISH_MAX_MS.
+ * Resolves once the logo is complete.
+ */
+function finishLogo(root: Element | null): Promise<void> {
+  const anims = root?.getAnimations?.({ subtree: true }) ?? [];
+  const left = anims.map(
+    (a) => asMs(a.effect?.getComputedTiming().endTime) - asMs(a.currentTime),
   );
-  return anim.finished.then(
-    () => {
-      box.style.strokeDashoffset = "0";
-      return new Promise((r) => setTimeout(r, COMPLETE_HOLD_MS));
-    },
-    () => undefined,
+  const longest = Math.max(0, ...left.filter(Number.isFinite));
+  if (longest <= 0) return Promise.resolve(); // already complete / reduced motion
+
+  const finishIn = Math.min(FINISH_MAX_MS, longest);
+  anims.forEach((a, i) => {
+    if (left[i] > finishIn) a.updatePlaybackRate(left[i] / finishIn);
+  });
+  return Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(
+    () => new Promise((r) => setTimeout(r, COMPLETE_HOLD_MS)),
   );
 }
 
@@ -104,9 +99,7 @@ export default function SitePreloader() {
       .then(() =>
         cancelled
           ? undefined
-          : finishLogo(
-              overlay?.querySelector<SVGPathElement>(".loader-box") ?? null,
-            ),
+          : finishLogo(overlay?.querySelector(".loader-logo") ?? null),
       )
       .then(() => {
         if (cancelled || isSiteRevealed()) return;

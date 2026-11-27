@@ -716,9 +716,28 @@ html.preloader-skip #site-preloader {
   }
 }
 
+/* Light band sweeping up across the palm (masked to it), from below the
+   trunk to past the top-right fronds — off the palm at both ends. */
+.loader-shine {
+  animation: loader-shine-sweep 1000ms linear 800ms both;
+}
+
+@keyframes loader-shine-sweep {
+  from {
+    transform: translate(135px, 335px);
+  }
+  to {
+    transform: translate(290px, 98px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loader-box {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .loader-shine {
+    animation: none;
+    display: none;
   }
 }
