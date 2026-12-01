@@ -601,7 +601,7 @@ export default function Header() {
                 <p
                   className="text-white type-display-sm font-extralight leading-[1.1] tracking-[3px]"
                 >
-                  The Beach<br />Hotel
+                  The Beach<br />Bay
                 </p>
                 <p className="type-label-sm text-white/80 uppercase font-light mt-3 tracking-[3px]">
                   Kanyakumari, India
