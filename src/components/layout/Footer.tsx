@@ -4,7 +4,8 @@ import Section from "@/src/components/common/Section";
 import SocialIconLinks from "@/src/components/common/SocialIconLinks";
 import ScrollLink from "@/src/components/common/ScrollLink";
 import { Mail, MapPin, Phone, ClipboardList /* , PawPrint */ } from "lucide-react";
-import { BOOKING_URL, PHONE_NUMBERS } from "@/src/lib/site-links";
+import { BookingLink } from "@/src/components/common/BookingLink";
+import { PHONE_NUMBERS } from "@/src/lib/site-links";
 
 const navLinks = [
   { label: "HOME", href: "/" },
@@ -76,14 +77,9 @@ export default function Footer() {
 
                 <div className="animated-border inline-block w-auto relative overflow-hidden">
                   <div className="inline-flex items-center gap-3 px-4 h-10 bg-primary  ">
-                    <Link
-                      href={BOOKING_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="type-label cursor-pointer font-medium text-white"
-                    >
+                    <BookingLink className="type-label cursor-pointer font-medium text-white">
                       Book My Stay
-                    </Link>
+                    </BookingLink>
                   </div>
                 </div>
               </div>

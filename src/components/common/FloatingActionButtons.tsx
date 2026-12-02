@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { BOOKING_URL, PHONE_NUMBER, WHATSAPP_URL } from "@/src/lib/site-links";
+import { PHONE_NUMBER, WHATSAPP_URL } from "@/src/lib/site-links";
+import { useBookingUrl } from "@/src/hooks/useBookingUrl";
 
 // Each item is `relative` so the label can sit absolutely below the whole
 // pill; the icon itself rises above the pill's top edge on hover (like a
@@ -16,6 +17,7 @@ const dockIconClass =
 
 export default function FloatingActionButtons() {
   const pathname = usePathname();
+  const bookingUrl = useBookingUrl();
 
   // Tracks whether the bottom-right band these buttons float over currently
   // overlaps a dark (`bg-primary`) section, so the label text can switch to
@@ -98,7 +100,7 @@ export default function FloatingActionButtons() {
       </Link>
 
       <Link
-        href={BOOKING_URL}
+        href={bookingUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Book your stay"

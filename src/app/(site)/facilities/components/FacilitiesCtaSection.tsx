@@ -1,8 +1,7 @@
 import Section from "@/src/components/common/Section";
 import Eyebrow from "@/src/components/common/Eyebrow";
 import SubHeading from "@/src/components/common/SubHeading";
-import PillLinkButton from "@/src/components/common/PillLinkButton";
-import { BOOKING_URL } from "@/src/lib/site-links";
+import { BookingPillButton } from "@/src/components/common/BookingLink";
 
 export default function FacilitiesCtaSection() {
   return (
@@ -21,14 +20,13 @@ export default function FacilitiesCtaSection() {
             Book your stay and enjoy every facility The Beach Bay has to offer.
           </p>
 
-          <PillLinkButton
-            href={BOOKING_URL}
+          <BookingPillButton
             target="_blank"
             rel="noopener noreferrer"
             className="w-fit"
           >
             Book Now
-          </PillLinkButton>
+          </BookingPillButton>
         </div>
       </div>
     </Section>

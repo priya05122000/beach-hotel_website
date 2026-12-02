@@ -7,16 +7,16 @@ import { Menu, X } from "lucide-react";
 import Image from "next/image";
 
 import Section from "../common/Section";
-import PillLinkButton from "../common/PillLinkButton";
-import { BOOKING_URL, PHONE_NUMBERS } from "@/src/lib/site-links";
+import { BookingPillButton } from "../common/BookingLink";
+import { PHONE_NUMBERS } from "@/src/lib/site-links";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 function BookStayButton({ className = "" }: { className?: string }) {
   return (
-    <PillLinkButton href={BOOKING_URL} className={className}>
+    <BookingPillButton className={className}>
       Book My Stay
-    </PillLinkButton>
+    </BookingPillButton>
   );
 }
 

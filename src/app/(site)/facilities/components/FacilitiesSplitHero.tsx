@@ -4,9 +4,8 @@ import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { applySplitSlideUp, applyLinesSlideUp } from "@/src/lib/gsap/useSplitSlideUp";
-import PillLinkButton from "@/src/components/common/PillLinkButton";
+import { BookingPillButton } from "@/src/components/common/BookingLink";
 import Eyebrow from "@/src/components/common/Eyebrow";
-import { BOOKING_URL } from "@/src/lib/site-links";
 import { isSiteRevealed, onSiteRevealed } from "@/src/lib/site-reveal";
 
 const TEXT_LINES = [
@@ -152,9 +151,9 @@ export default function FacilitiesSplitHero() {
                         </div>
 
                         <div ref={mobileCtaRef} className="mt-8" style={{ opacity: 0 }}>
-                            <PillLinkButton href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="w-fit">
+                            <BookingPillButton target="_blank" rel="noopener noreferrer" className="w-fit">
                                 Book Now
-                            </PillLinkButton>
+                            </BookingPillButton>
                         </div>
                     </div>
 
@@ -210,9 +209,9 @@ export default function FacilitiesSplitHero() {
                                 </h1>
 
                                 <div ref={desktopCtaRef} className="mt-8 pointer-events-auto" style={{ opacity: 0 }}>
-                                    <PillLinkButton href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="w-fit">
+                                    <BookingPillButton target="_blank" rel="noopener noreferrer" className="w-fit">
                                         Book Now
-                                    </PillLinkButton>
+                                    </BookingPillButton>
                                 </div>
                             </div>
 

@@ -8,6 +8,7 @@ import CenterSection from "@/src/components/common/CenterSection";
 import DatePicker from "@/src/components/ui/DatePicker";
 import GuestPicker from "@/src/components/ui/GuestPicker";
 import { BOOKING_URL } from "@/src/lib/site-links";
+import { useDefaultCheckIn } from "@/src/hooks/useBookingUrl";
 
 // Static — never depends on the booking form's date/guest state, so it's
 // split into its own memoized component to avoid re-rendering (and
@@ -27,16 +28,24 @@ const HeroBackgroundImage = memo(function HeroBackgroundImage() {
 });
 
 export default function HeroBanner() {
-  const [checkIn, setCheckIn] = useState<Date>();
-  const [checkOut, setCheckOut] = useState<Date>();
+  const [pickedCheckIn, setPickedCheckIn] = useState<Date>();
+  const [pickedCheckOut, setPickedCheckOut] = useState<Date>();
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
 
-  const handleCheckIn = (date: Date | undefined) => {
-    setCheckIn(date);
+  // Dates default to tomorrow → the day after so "Book Now" always sends
+  // valid dates.
+  const defaultCheckIn = useDefaultCheckIn();
+  const checkIn = pickedCheckIn ?? defaultCheckIn;
+  const checkOut = pickedCheckOut ?? (checkIn ? addDays(checkIn, 1) : undefined);
 
-    if (date && checkOut && date >= checkOut) {
-      setCheckOut(undefined);
+  const handleCheckIn = (date: Date | undefined) => {
+    setPickedCheckIn(date);
+
+    // Drop a check-out that's no longer after check-in; it falls back to
+    // the night after the new check-in.
+    if (date && pickedCheckOut && date >= pickedCheckOut) {
+      setPickedCheckOut(undefined);
     }
   };
 
@@ -98,7 +107,7 @@ export default function HeroBanner() {
               {/* Check Out */}
               <DatePicker
                 value={checkOut}
-                onChange={setCheckOut}
+                onChange={setPickedCheckOut}
                 placeholder="Check-Out"
                 disabled={{
                   before: checkIn ? addDays(checkIn, 1) : new Date(),
