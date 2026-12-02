@@ -314,6 +314,12 @@ export interface Offer {
 
   display_order?: number;
 
+  // Active promo code linked to this offer (Loyalty promo codes, by offer_id),
+  // or the referral code prefix for the referral offer.
+  promo_code?: string;
+  // e.g. "15% OFF" or "₹500 OFF", built from the promo code's discount.
+  discount_label?: string;
+
   created_by?: number;
   updated_by?: number;
   deleted_by?: number;

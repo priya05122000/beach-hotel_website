@@ -129,9 +129,13 @@ const OfferCard = memo(function OfferCard({
   const containerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
-  const imageUrl = offer.image_url
-    ? `${process.env.NEXT_PUBLIC_API_URL}/uploads/${offer.image_url}`
-    : "/placeholder.jpg";
+  // Loyalty offers store either a full URL or a base64 data URL; older
+  // entries may still hold a bare upload path.
+  const imageUrl = !offer.image_url
+    ? "/home/beachfront-hotel-pool-ocean-view.webp"
+    : /^(https?:|data:)/.test(offer.image_url)
+      ? offer.image_url
+      : `${process.env.NEXT_PUBLIC_API_URL}/uploads/${offer.image_url}`;
 
   useIsomorphicLayoutEffect(() => {
     const container = containerRef.current;
@@ -188,6 +192,9 @@ const OfferCard = memo(function OfferCard({
             alt={offer.title}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            // Loyalty images are pre-signed S3 URLs whose signature changes on
+            // every API call, so optimizing them would re-encode endlessly.
+            unoptimized={imageUrl.includes("X-Amz-Signature=")}
             className="object-cover transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
           />
         </div>
@@ -222,22 +229,25 @@ const OfferCard = memo(function OfferCard({
           </p>
         </div>
 
-        {/* 2nd: Weekday badge + Number side by side */}
+        {/* 2nd: Offer name (+ discount) badge + promo code side by side */}
         <div className="flex items-center  justify-between gap-4">
           <div className={`inline-flex  text-white bg-primary/20 transition-colors duration-700 lg:group-hover:bg-transparent ${isActive ? "bg-transparent" : ""}`}>
             <p className="type-caption flex  items-center px-2 py-2 transition-all duration-700 uppercase text-white">
-              Weekday 50% off
+              {offer.title}
+              {offer.discount_label ? ` · ${offer.discount_label}` : ""}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={(e) => onCopy(e, offer.id, "6787Hkjh68")}
-            aria-label="Copy promo code"
-            className={`type-body-sm text-white flex cursor-pointer items-center gap-2  transition-all duration-700 opacity-0  lg:group-hover:opacity-100 lg:group-hover:translate-x-0 ${isActive ? "opacity-100 translate-x-0 lg:opacity-0 lg:translate-x-2" : ""}`}
-          >
-            {isCopied ? "Copied!" : "6787Hkjh68"}{" "}
-            <Copy className="w-3 h-3 " />
-          </button>
+          {offer.promo_code && (
+            <button
+              type="button"
+              onClick={(e) => onCopy(e, offer.id, offer.promo_code!)}
+              aria-label={`Copy promo code ${offer.promo_code}`}
+              className={`type-body-sm text-white flex shrink-0 cursor-pointer items-center gap-2  transition-all duration-700 opacity-0  lg:group-hover:opacity-100 lg:group-hover:translate-x-0 ${isActive ? "opacity-100 translate-x-0 lg:opacity-0 lg:translate-x-2" : ""}`}
+            >
+              {isCopied ? "Copied!" : offer.promo_code}{" "}
+              <Copy className="w-3 h-3 " />
+            </button>
+          )}
         </div>
       </div>
     </div>
