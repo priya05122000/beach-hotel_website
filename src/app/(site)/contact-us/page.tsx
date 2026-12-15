@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { baseOpenGraph } from "@/src/lib/seo";
 import HeroLocationSection from "./components/HeroLocationSection";
 import LocationSection from "./components/LocationSection";
 import NearbyLocationsSection from "./components/NearbyLocationsSection";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     "Contact The Beach Bay Resort & Spa in Kanyakumari for room bookings and enquiries. Find our address, phone numbers, directions and guest assistance.",
   alternates: { canonical: "/contact-us" },
   openGraph: {
+    ...baseOpenGraph,
     title: "Contact The Beach Bay | Kanyakumari Resort & Spa",
     description:
       "Contact The Beach Bay Resort & Spa in Kanyakumari for room bookings and enquiries. Find our address, phone numbers, directions and guest assistance.",

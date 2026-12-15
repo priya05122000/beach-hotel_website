@@ -73,6 +73,13 @@ export default function GalleryBanner() {
             ref={container}
             className="relative h-screen overflow-hidden mb-16  lg:mb-20 bg-white flex"
         >
+            <h1 className="sr-only">
+                Photos of The Beach Bay Resort &amp; Spa, Kanyakumari
+            </h1>
+            <p className="sm:hidden absolute inset-x-6 bottom-10 z-30 text-center text-white type-body-sm tracking-widest uppercase pointer-events-none">
+                The Beach Bay · Kanyakumari
+            </p>
+
             {/* LEFT 60% */}
             <div className="relative w-1/2 sm:w-[60%] h-full ">
 

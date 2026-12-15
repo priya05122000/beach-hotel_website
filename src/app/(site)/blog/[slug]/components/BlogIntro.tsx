@@ -4,15 +4,17 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import type { Blog } from "@/src/types";
 import Section from "@/src/components/common/Section";
+import Breadcrumb, { type BreadcrumbItem } from "@/src/components/common/Breadcrumb";
 import Eyebrow from "@/src/components/common/Eyebrow";
 import { ANIM, prefersReducedMotion } from "@/src/lib/gsap/config";
 import { applySplitSlideUp } from "@/src/lib/gsap/useSplitSlideUp";
 
 interface Props {
   blog: Blog;
+  crumbs: BreadcrumbItem[];
 }
 
-export default function BlogIntro({ blog }: Props) {
+export default function BlogIntro({ blog, crumbs }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -39,6 +41,7 @@ export default function BlogIntro({ blog }: Props) {
 
   return (
     <Section className="pt-16 lg:pt-20">
+      <Breadcrumb items={crumbs} className="mb-4 lg:mb-6" />
       <div className="border-b border-silver pb-10">
         <div>
           <p className="text-gray type-overline font-arizona-sans-regular tracking-[0.25em] mb-3">

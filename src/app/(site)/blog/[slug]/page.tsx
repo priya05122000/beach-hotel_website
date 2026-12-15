@@ -7,6 +7,12 @@ import BlogHero from "./components/BlogHero";
 import BlogStatement from "./components/BlogStatement";
 import BlogIntro from "./components/BlogIntro";
 import RelatedBlogs from "./components/RelatedBlogs";
+import type { BreadcrumbItem } from "@/src/components/common/Breadcrumb";
+
+const ORIGIN = "https://thebeachbay.in";
+// Same @ids as the sitewide graph in components/common/JsonLd.tsx.
+const ORG_ID = `${ORIGIN}/#organization`;
+const WEBSITE_ID = `${ORIGIN}/#website`;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -114,10 +120,63 @@ export default async function BlogDetailPage({ params }: Props) {
 
   const relatedBlogs = pickRelated(await relatedPoolPromise, blog);
 
+  const title = blog.title.replace(/\s+/g, " ").trim();
+  const url = `${ORIGIN}/blog/${blog.slug}`;
+  const datePublished = blog.published_at ?? blog.created_at ?? undefined;
+  const dateModified = blog.updated_at ?? datePublished;
+  const image = blog.image_url
+    ? `${process.env.NEXT_PUBLIC_API_URL}/uploads/${blog.image_url.replace(/^\/+/, "")}`
+    : undefined;
+
+  // The visible breadcrumb and the BreadcrumbList below must stay identical.
+  const crumbs: BreadcrumbItem[] = [
+    { label: "Home", href: "/" },
+    { label: "Blog", href: "/blog" },
+    { label: title },
+  ];
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        headline: title.slice(0, 110),
+        description: blog.meta_description?.trim() || undefined,
+        image: image ? [image] : undefined,
+        datePublished,
+        dateModified,
+        inLanguage: "en-IN",
+        // The CMS has no author field, so the hotel is credited as author.
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: crumbs.map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.label,
+          item: c.href ? `${ORIGIN}${c.href === "/" ? "/" : c.href}` : url,
+        })),
+      },
+    ],
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        // "<" escaped so CMS text can never close the script tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <BlogHero blog={blog} />
-      <BlogIntro blog={blog} />
+      <BlogIntro blog={blog} crumbs={crumbs} />
       <BlogStatement blog={blog} />
       <RelatedBlogs blogs={relatedBlogs} />
     </div>
