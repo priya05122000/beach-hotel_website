@@ -17,7 +17,7 @@ export default function RoomBanner() {
     const imageWrapperRef = useRef<HTMLDivElement>(null);
     const imageInnerRef = useRef<HTMLDivElement>(null);
     const mobileImageRef = useRef<HTMLDivElement>(null);
-    const desktopLineLeftRef = useRef<HTMLHeadingElement>(null);
+    const desktopLineLeftRef = useRef<HTMLDivElement>(null);
     const desktopLineRightRef = useRef<HTMLSpanElement>(null);
     const mobileLineLeftRef = useRef<HTMLDivElement>(null);
     const mobileLineRightRef = useRef<HTMLDivElement>(null);
@@ -147,6 +147,7 @@ export default function RoomBanner() {
 
     return (
         <div ref={sectionRef} className="sm:mb-16 lg:mb-20">
+            <h1 className="sr-only">Sea-View Rooms &amp; Suites in Kanyakumari</h1>
             {/* ── Mobile ─────────────────────────────────────────────────── */}
             <div className="md:hidden relative">
                 <div
@@ -181,6 +182,9 @@ export default function RoomBanner() {
                             </div>
                         </div>
                     </div>
+                    <p className="absolute inset-x-6 bottom-6 text-center text-white type-body-sm tracking-widest uppercase">
+                        The Beach Bay · Kanyakumari
+                    </p>
                 </div>
             </div>
 
@@ -205,12 +209,12 @@ export default function RoomBanner() {
                 <div className="absolute inset-0 grid grid-cols-2 pointer-events-none px-8 md:px-12 lg:px-20 my-auto h-[60vh]">
 
                     <div className="flex items-start">
-                        <h1
+                        <div
                             ref={desktopLineLeftRef}
                             className="type-display-lg text-white leading-tight"
                         >
                             Luxury
-                        </h1>
+                        </div>
                     </div>
 
                     <div className="flex items-end justify-end">

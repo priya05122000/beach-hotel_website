@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { baseOpenGraph } from "@/src/lib/seo";
 import CommonBanner from "@/src/components/common/CommonBanner";
 import BlogInfluencerSection from "./components/BlogInfluencerSection";
 import { getBlogList } from "@/src/service/blogs";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "Read Kanyakumari travel guides from The Beach Bay, covering temple timings, sightseeing, Glass Bridge tickets, family itineraries and local food.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    ...baseOpenGraph,
     title: "Kanyakumari Travel Guides & Tips | The Beach Bay",
     description:
       "Read Kanyakumari travel guides from The Beach Bay, covering temple timings, sightseeing, Glass Bridge tickets, family itineraries and local food.",
@@ -33,7 +35,8 @@ export default async function BlogPage() {
   return (
     <div>
       <CommonBanner
-        title="NOTES FROM THE BEACH BAY"
+        title="Kanyakumari Travel Guides"
+        eyebrow="The Beach Bay · Kanyakumari"
         src="/blog/beachfront-hotel-lobby-reception-sea-view.webp"
         alt="Beachfront hotel lobby and reception with sea view at The Beach Bay, Kanyakumari"
       />

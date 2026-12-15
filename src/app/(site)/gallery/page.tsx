@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { baseOpenGraph } from "@/src/lib/seo";
 import GalleryList from "./components/GalleryList";
 import { getGalleryData } from "@/src/service/galleries";
 import { getGalleryCategoriesData } from "@/src/service/gallery-categories";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "View The Beach Bay Resort & Spa in Kanyakumari, including sea-view rooms, the infinity pool, dining spaces, interiors and property views.",
   alternates: { canonical: "/gallery" },
   openGraph: {
+    ...baseOpenGraph,
     title: "The Beach Bay Gallery | Resort & Spa in Kanyakumari",
     description:
       "View The Beach Bay Resort & Spa in Kanyakumari, including sea-view rooms, the infinity pool, dining spaces, interiors and property views.",

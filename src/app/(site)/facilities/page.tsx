@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { baseOpenGraph } from "@/src/lib/seo";
 import { Suspense } from "react";
 import FacilitiesSplitHero from "./components/FacilitiesSplitHero";
 import FacilitiesSection from "./components/FacilitiesSection";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     "Explore resort facilities at The Beach Bay in Kanyakumari, including an infinity swimming pool, spa, restaurant, room service, parking and guest services.",
   alternates: { canonical: "/facilities" },
   openGraph: {
+    ...baseOpenGraph,
     title: "Resort Facilities & Spa in Kanyakumari | The Beach Bay",
     description:
       "Explore resort facilities at The Beach Bay in Kanyakumari, including an infinity swimming pool, spa, restaurant, room service, parking and guest services.",

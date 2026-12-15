@@ -131,6 +131,10 @@ export default function NearbyHeroBanner({ destinations }: Props) {
 
   return (
     <div className="relative w-full h-[70vh] sm:h-screen overflow-hidden">
+      <h1 className="sr-only">
+        Places to Visit Near The Beach Bay, Kanyakumari
+      </h1>
+
       {/* Slides */}
       <div ref={emblaRef} className="absolute inset-0 overflow-hidden">
         <div className="flex h-full">
@@ -174,6 +178,10 @@ export default function NearbyHeroBanner({ destinations }: Props) {
         className="lg:hidden absolute inset-x-0 bottom-16 px-6 flex flex-col items-center text-center gap-3 pointer-events-none"
         style={{ zIndex: 10 }}
       >
+        <p className="text-white type-body-sm tracking-widest uppercase">
+          The Beach Bay · Kanyakumari
+        </p>
+
         {current?.distance && (
           <div className="flex flex-col items-center">
             <span className="text-white type-body-sm tracking-widest mb-2">
@@ -236,9 +244,9 @@ export default function NearbyHeroBanner({ destinations }: Props) {
         style={{ zIndex: 10 }}
       >
         <div className="max-w-xs sm:max-w-md">
-          <h1 className="text-white type-display-sm leading-tight mb-4">
+          <div className="text-white type-display-sm leading-tight mb-4">
             {current.destination_name}
-          </h1>
+          </div>
 
           {current.short_description && (
             <p className="text-white type-body max-w-md leading-relaxed">
