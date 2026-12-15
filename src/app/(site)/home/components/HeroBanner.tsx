@@ -32,6 +32,7 @@ export default function HeroBanner() {
   const [pickedCheckOut, setPickedCheckOut] = useState<Date>();
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
+  const [promoCode, setPromoCode] = useState("");
 
   // Dates default to tomorrow → the day after so "Book Now" always sends
   // valid dates.
@@ -129,7 +130,11 @@ export default function HeroBanner() {
               <div className="flex py-2 min-w-45 flex-1 items-center border border-white/40 px-4 text-white">
                 <input
                   type="text"
-                  name="promocode"
+                  // No name when empty, so a GET submit leaves promocode
+                  // out of the URL entirely.
+                  name={promoCode.trim() ? "promocode" : undefined}
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
                   autoComplete="off"
                   placeholder="Promo Code"
                   className="w-full bg-transparent type-overline tracking-widest uppercase outline-none placeholder:text-white/60"
