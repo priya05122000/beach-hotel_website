@@ -16,13 +16,16 @@ interface Props {
 export default function Breadcrumb({ items, className = "" }: Props) {
   return (
     <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-x-2 lg:gap-x-2.5 gap-y-1 text-gray text-[10px] lg:text-[11px] font-arizona-sans-regular uppercase tracking-[0.15em] lg:tracking-[0.2em]">
+      <ol className="leading-4 lg:leading-4.5 text-gray text-[10px] lg:text-[11px] font-arizona-sans-regular uppercase tracking-[0.15em] lg:tracking-[0.2em]">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
-            <li key={`${item.label}-${i}`} className="flex items-center gap-x-2 lg:gap-x-2.5">
+            <li key={`${item.label}-${i}`} className="inline">
               {item.href && !isLast ? (
-                <Link href={item.href} className="hover:text-primary-dark transition-colors">
+                <Link
+                  href={item.href}
+                  className="hover:text-primary-dark transition-colors"
+                >
                   {item.label}
                 </Link>
               ) : (
@@ -33,7 +36,12 @@ export default function Breadcrumb({ items, className = "" }: Props) {
                   {item.label}
                 </span>
               )}
-              {!isLast && <ChevronRight aria-hidden="true" className="size-3 lg:size-3.5 mb-0.5" />}
+              {!isLast && (
+                <ChevronRight
+                  aria-hidden="true"
+                  className="inline-block align-middle size-3 lg:size-3.5 mx-2 lg:mx-2.5"
+                />
+              )}
             </li>
           );
         })}
