@@ -12,6 +12,7 @@ interface BookingParams {
   checkOut?: Date;
   adults?: number;
   children?: number;
+  promoCode?: string;
 }
 
 /** Skyrooms booking URL with the stay pre-filled. */
@@ -20,12 +21,14 @@ export function buildBookingUrl({
   checkOut,
   adults = 1,
   children = 0,
+  promoCode,
 }: BookingParams = {}) {
   const url = new URL(BOOKING_URL);
   if (checkIn) url.searchParams.set("bkgfrmdt", format(checkIn, BOOKING_DATE_FORMAT));
   if (checkOut) url.searchParams.set("bkgtodt", format(checkOut, BOOKING_DATE_FORMAT));
   url.searchParams.set("bkgadultc", String(adults));
   url.searchParams.set("bkgchildc", String(children));
+  if (promoCode?.trim()) url.searchParams.set("promocode", promoCode.trim());
   return url.toString();
 }
 
